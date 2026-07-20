@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <string name="app_name">AndroidLabs</string>
+
     <string name="hello_world">Bonjour le monde</string>
-    <string name="button_text">Je suis un bouton!</string>
+    <string name="button_text">Je suis un bouton !</string>
+
+    <string name="love_android">J\'aime Android</string>
+    <string name="switch_text">Interrupteur marche/arrêt</string>
+    <string name="press_me">Appuyez sur moi</string>
+    <string name="check_this_out">Cochez ceci !</string>
+    <string name="flag_description">Drapeau français</string>
+
+    <string name="toast_message">L\'étiquette a été mise à jour.</string>
+    <string name="checkbox_message">La case est maintenant</string>
+    <string name="on">activée</string>
+    <string name="off">désactivée</string>
+    <string name="undo">Annuler</string>
 
 </resources>
