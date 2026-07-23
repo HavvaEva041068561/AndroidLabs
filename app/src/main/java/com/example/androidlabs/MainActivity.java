@@ -1,78 +1,77 @@
 package com.example.androidlabs;
 
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
-import android.widget.TextView;
-import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-
-import com.google.android.material.snackbar.Snackbar;
 
 public class MainActivity extends AppCompatActivity {
 
-    private TextView textViewLabel;
-    private EditText editTextInput;
-    private Button buttonPressMe;
-    private CheckBox checkBoxOption;
+    private static final int NAME_REQUEST_CODE = 100;
+    private static final String PREFS_NAME = "UserPreferences";
+    private static final String KEY_USER_NAME = "userName";
 
-    private boolean undoInProgress = false;
+    private EditText editTextName;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
 
-        setContentView(R.layout.activity_main_linear);
-        editTextInput = findViewById(R.id.editTextInput);
-        buttonPressMe = findViewById(R.id.buttonPressMe);
-        checkBoxOption = findViewById(R.id.checkBoxOption);
+        editTextName = findViewById(R.id.editTextName);
+        Button buttonNext = findViewById(R.id.buttonNext);
 
-        buttonPressMe.setOnClickListener(view -> {
-            String currentText = editTextInput.getText().toString();
+        SharedPreferences preferences =
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
 
-            textViewLabel.setText(currentText);
+        String savedName = preferences.getString(KEY_USER_NAME, "");
 
-            Toast.makeText(
-                    MainActivity.this,
-                    getResources().getString(R.string.toast_message),
-                    Toast.LENGTH_SHORT
-            ).show();
+        if (!savedName.isEmpty()) {
+            editTextName.setText(savedName);
+        }
+
+        buttonNext.setOnClickListener(view -> {
+            String userName = editTextName.getText().toString().trim();
+
+            Intent intent = new Intent(MainActivity.this, NameActivity.class);
+            intent.putExtra("userName", userName);
+
+            startActivityForResult(intent, NAME_REQUEST_CODE);
         });
+    }
 
-        checkBoxOption.setOnCheckedChangeListener((compoundButton, isChecked) -> {
-            if (undoInProgress) {
-                undoInProgress = false;
-                return;
+    @Override
+    protected void onPause() {
+        super.onPause();
+
+        String userName = editTextName.getText().toString().trim();
+
+        SharedPreferences preferences =
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.putString(KEY_USER_NAME, userName);
+        editor.apply();
+    }
+
+    @Override
+    protected void onActivityResult(
+            int requestCode,
+            int resultCode,
+            @Nullable Intent data) {
+
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == NAME_REQUEST_CODE) {
+            if (resultCode == 0) {
+                editTextName.requestFocus();
+            } else if (resultCode == 1) {
+                finish();
             }
-
-            String stateText;
-
-            if (isChecked) {
-                stateText = getResources().getString(R.string.on);
-            } else {
-                stateText = getResources().getString(R.string.off);
-            }
-
-            String message =
-                    getResources().getString(R.string.checkbox_message)
-                            + " "
-                            + stateText;
-
-            Snackbar.make(
-                            checkBoxOption,
-                            message,
-                            Snackbar.LENGTH_LONG
-                    )
-                    .setAction(
-                            getResources().getString(R.string.undo),
-                            view -> {
-                                undoInProgress = true;
-                                compoundButton.setChecked(!isChecked);
-                            }
-                    )
-                    .show();
-        });
+        }
     }
 }

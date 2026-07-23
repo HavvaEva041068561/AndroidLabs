@@ -1,19 +1,13 @@
 <resources>
-
     <string name="app_name">AndroidLabs</string>
 
-    <string name="hello_world">Hello World</string>
-    <string name="button_text">I\'m a button!</string>
-    <string name="love_android">I love Android</string>
-    <string name="switch_text">Switch on/off</string>
-    <string name="press_me">Press Me</string>
-    <string name="check_this_out">Check this out!</string>
-    <string name="flag_description">American Flag</string>
+    <string name="enter_your_name">Enter your name</string>
+    <string name="name_hint">Name</string>
+    <string name="next">Next</string>
 
-    <string name="toast_message">Label has been updated.</string>
-    <string name="checkbox_message">The checkbox is now</string>
-    <string name="on">on</string>
-    <string name="off">off</string>
-    <string name="undo">Undo</string>
+    <string name="welcome">Welcome!</string>
+    <string name="welcome_user">Welcome %1$s!</string>
 
+    <string name="thank_you">Thank You</string>
+    <string name="dont_call_me_that">Don\'t call me that</string>
 </resources>
