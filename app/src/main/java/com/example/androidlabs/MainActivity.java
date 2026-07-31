@@ -1,200 +1,384 @@
 package com.example.androidlabs;
 
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
+import android.content.Intent;
 import android.os.AsyncTask;
 import android.os.Bundle;
-import android.widget.ImageView;
-import android.widget.ProgressBar;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.ListView;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import java.io.File;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
-import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+
 public class MainActivity extends AppCompatActivity {
 
-    private ImageView catImageView;
-    private ProgressBar progressBar;
+    private static final String TAG = "StarWarsAPI";
 
-    private Bitmap currentBitmap;
-    private boolean newImageReady = false;
+    private ListView characterListView;
+    private ArrayList<JSONObject> characters;
+    private CharacterAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        catImageView = findViewById(R.id.catImageView);
-        progressBar = findViewById(R.id.progressBar);
+        characterListView =
+                findViewById(R.id.characterListView);
 
-        progressBar.setMax(100);
+        characters = new ArrayList<>();
+        adapter = new CharacterAdapter();
 
-        new CatImages().execute();
+        characterListView.setAdapter(adapter);
+
+        characterListView.setOnItemClickListener(
+                (parent, view, position, id) ->
+                        showCharacterDetails(position)
+        );
+
+        new CharacterQuery().execute(
+                "https://swapi.py4e.com/api/people/"
+        );
     }
 
-    private class CatImages extends AsyncTask<String, Integer, String> {
+    private void showCharacterDetails(int position) {
+
+        if (position < 0 || position >= characters.size()) {
+            return;
+        }
+
+        JSONObject selectedCharacter =
+                characters.get(position);
+
+        Bundle bundle = new Bundle();
+
+        bundle.putString(
+                "name",
+                selectedCharacter.optString("name", "Unknown")
+        );
+
+        bundle.putString(
+                "height",
+                selectedCharacter.optString("height", "Unknown")
+        );
+
+        bundle.putString(
+                "mass",
+                selectedCharacter.optString("mass", "Unknown")
+        );
+
+        bundle.putString(
+                "hair_color",
+                selectedCharacter.optString(
+                        "hair_color",
+                        "Unknown"
+                )
+        );
+
+        bundle.putString(
+                "skin_color",
+                selectedCharacter.optString(
+                        "skin_color",
+                        "Unknown"
+                )
+        );
+
+        bundle.putString(
+                "eye_color",
+                selectedCharacter.optString(
+                        "eye_color",
+                        "Unknown"
+                )
+        );
+
+        View detailsFrame =
+                findViewById(R.id.detailsFrame);
+
+        /*
+         * On a phone, detailsFrame does not exist.
+         * The details are displayed in EmptyActivity.
+         */
+        if (detailsFrame == null) {
+
+            Intent intent =
+                    new Intent(
+                            MainActivity.this,
+                            EmptyActivity.class
+                    );
+
+            intent.putExtras(bundle);
+            startActivity(intent);
+
+        } else {
+
+            /*
+             * On a tablet, detailsFrame exists.
+             * The fragment is displayed beside the ListView.
+             */
+            DetailsFragment fragment =
+                    new DetailsFragment();
+
+            fragment.setArguments(bundle);
+
+            getSupportFragmentManager()
+                    .beginTransaction()
+                    .replace(
+                            R.id.detailsFrame,
+                            fragment
+                    )
+                    .commit();
+        }
+    }
+
+    private class CharacterQuery
+            extends AsyncTask<String, Void, String> {
 
         @Override
-        protected String doInBackground(String... strings) {
+        protected String doInBackground(String... urls) {
 
-            while (!isCancelled()) {
+            HttpURLConnection connection = null;
+            BufferedReader reader = null;
 
-                HttpURLConnection jsonConnection = null;
-                HttpURLConnection imageConnection = null;
+            try {
+
+                URL url = new URL(urls[0]);
+
+                connection =
+                        (HttpURLConnection)
+                                url.openConnection();
+
+                connection.setRequestMethod("GET");
+
+                connection.setRequestProperty(
+                        "Accept",
+                        "application/json"
+                );
+
+                connection.setRequestProperty(
+                        "User-Agent",
+                        "AndroidLabs"
+                );
+
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(15000);
+
+                connection.connect();
+
+                int responseCode =
+                        connection.getResponseCode();
+
+                Log.d(
+                        TAG,
+                        "HTTP response code: "
+                                + responseCode
+                );
+
+                if (responseCode
+                        != HttpURLConnection.HTTP_OK) {
+
+                    Log.e(
+                            TAG,
+                            "API request failed. Response code: "
+                                    + responseCode
+                    );
+
+                    return null;
+                }
+
+                reader =
+                        new BufferedReader(
+                                new InputStreamReader(
+                                        connection
+                                                .getInputStream()
+                                )
+                        );
+
+                StringBuilder response =
+                        new StringBuilder();
+
+                String line;
+
+                while ((line = reader.readLine())
+                        != null) {
+
+                    response.append(line);
+                }
+
+                Log.d(
+                        TAG,
+                        "API response received successfully."
+                );
+
+                return response.toString();
+
+            } catch (Exception e) {
+
+                Log.e(
+                        TAG,
+                        "Error downloading Star Wars characters.",
+                        e
+                );
+
+                return null;
+
+            } finally {
 
                 try {
-                    // Get information about a random cat image.
-                    URL jsonUrl = new URL(
-                            "https://cataas.com/cat?json=true"
-                    );
 
-                    jsonConnection =
-                            (HttpURLConnection) jsonUrl.openConnection();
-
-                    jsonConnection.setRequestMethod("GET");
-                    jsonConnection.setConnectTimeout(10000);
-                    jsonConnection.setReadTimeout(10000);
-
-                    BufferedReader reader = new BufferedReader(
-                            new InputStreamReader(
-                                    jsonConnection.getInputStream()
-                            )
-                    );
-
-                    StringBuilder jsonBuilder = new StringBuilder();
-                    String line;
-
-                    while ((line = reader.readLine()) != null) {
-                        jsonBuilder.append(line);
-                    }
-
-                    reader.close();
-
-                    JSONObject jsonObject =
-                            new JSONObject(jsonBuilder.toString());
-
-                    String imageId =
-                            jsonObject.getString("id");
-
-                    String imagePath =
-                            jsonObject.getString("url");
-
-                    File localImage = new File(
-                            getFilesDir(),
-                            imageId + ".jpg"
-                    );
-
-                    // Load the local copy when the file already exists.
-                    if (localImage.exists()) {
-
-                        currentBitmap =
-                                BitmapFactory.decodeFile(
-                                        localImage.getAbsolutePath()
-                                );
-
-                    } else {
-
-                        // Build the complete image URL.
-                        if (!imagePath.startsWith("http")) {
-                            imagePath =
-                                    "https://cataas.com" + imagePath;
-                        }
-
-                        URL imageUrl = new URL(imagePath);
-
-                        imageConnection =
-                                (HttpURLConnection)
-                                        imageUrl.openConnection();
-
-                        imageConnection.setConnectTimeout(10000);
-                        imageConnection.setReadTimeout(15000);
-                        imageConnection.connect();
-
-                        InputStream imageStream =
-                                imageConnection.getInputStream();
-
-                        currentBitmap =
-                                BitmapFactory.decodeStream(imageStream);
-
-                        imageStream.close();
-
-                        // Save the downloaded image locally.
-                        if (currentBitmap != null) {
-
-                            FileOutputStream outputStream =
-                                    new FileOutputStream(localImage);
-
-                            currentBitmap.compress(
-                                    Bitmap.CompressFormat.JPEG,
-                                    90,
-                                    outputStream
-                            );
-
-                            outputStream.flush();
-                            outputStream.close();
-                        }
-                    }
-
-                    if (currentBitmap != null) {
-                        newImageReady = true;
-                    }
-
-                    // Display each image while updating the timer.
-                    for (int i = 0; i <= 100; i++) {
-
-                        if (isCancelled()) {
-                            return null;
-                        }
-
-                        publishProgress(i);
-
-                        Thread.sleep(50);
+                    if (reader != null) {
+                        reader.close();
                     }
 
                 } catch (Exception e) {
-                    e.printStackTrace();
 
-                    try {
-                        Thread.sleep(2000);
-                    } catch (InterruptedException interruptedException) {
-                        return null;
-                    }
+                    Log.e(
+                            TAG,
+                            "Error closing the reader.",
+                            e
+                    );
+                }
 
-                } finally {
-
-                    if (jsonConnection != null) {
-                        jsonConnection.disconnect();
-                    }
-
-                    if (imageConnection != null) {
-                        imageConnection.disconnect();
-                    }
+                if (connection != null) {
+                    connection.disconnect();
                 }
             }
-
-            return null;
         }
 
         @Override
-        protected void onProgressUpdate(Integer... values) {
+        protected void onPostExecute(
+                String responseText
+        ) {
 
-            progressBar.setProgress(values[0]);
+            if (responseText == null
+                    || responseText.isEmpty()) {
 
-            if (newImageReady) {
+                Log.e(
+                        TAG,
+                        "The API response is empty."
+                );
 
-                catImageView.setImageBitmap(currentBitmap);
-
-                newImageReady = false;
+                return;
             }
 
+            try {
+
+                JSONObject responseObject =
+                        new JSONObject(responseText);
+
+                JSONArray results =
+                        responseObject.getJSONArray(
+                                "results"
+                        );
+
+                characters.clear();
+
+                for (
+                        int index = 0;
+                        index < results.length();
+                        index++
+                ) {
+
+                    JSONObject character =
+                            results.getJSONObject(index);
+
+                    characters.add(character);
+                }
+
+                Log.d(
+                        TAG,
+                        "Characters loaded: "
+                                + characters.size()
+                );
+
+                adapter.notifyDataSetChanged();
+
+            } catch (Exception e) {
+
+                Log.e(
+                        TAG,
+                        "Error parsing the API response.",
+                        e
+                );
+            }
         }
     }
 
+    private class CharacterAdapter
+            extends BaseAdapter {
+
+        @Override
+        public int getCount() {
+            return characters.size();
+        }
+
+        @Override
+        public Object getItem(int position) {
+            return characters.get(position);
+        }
+
+        @Override
+        public long getItemId(int position) {
+            return position;
+        }
+
+        @Override
+        public View getView(
+                int position,
+                View convertView,
+                ViewGroup parent
+        ) {
+
+            View rowView = convertView;
+
+            if (rowView == null) {
+
+                rowView =
+                        LayoutInflater
+                                .from(MainActivity.this)
+                                .inflate(
+                                        android.R.layout
+                                                .simple_list_item_1,
+                                        parent,
+                                        false
+                                );
+            }
+
+            TextView characterName =
+                    rowView.findViewById(
+                            android.R.id.text1
+                    );
+
+            JSONObject character =
+                    characters.get(position);
+
+            characterName.setText(
+                    character.optString(
+                            "name",
+                            "Unknown Character"
+                    )
+            );
+
+            characterName.setTextSize(20);
+            characterName.setPadding(
+                    16,
+                    16,
+                    16,
+                    16
+            );
+
+            return rowView;
+        }
+    }
 }
