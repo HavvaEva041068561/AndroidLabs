@@ -1,32 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="10dp">
+    android:background="#000000">
 
-    <ListView
-        android:id="@+id/listView"
+    <ImageView
+        android:id="@+id/catImageView"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_height="match_parent"
+        android:contentDescription="@string/cat_image"
+        android:scaleType="centerCrop"/>
 
-    <EditText
-        android:id="@+id/editText"
+    <ProgressBar
+        android:id="@+id/progressBar"
+        style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="@string/type_here" />
+        android:layout_height="10dp"
+        android:layout_gravity="bottom"
+        android:max="100"/>
 
-    <Switch
-        android:id="@+id/switchUrgent"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/urgent" />
-
-    <Button
-        android:id="@+id/buttonAdd"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/add" />
-
-</LinearLayout>
+</FrameLayout>
