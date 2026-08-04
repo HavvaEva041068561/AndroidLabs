@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ListView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/characterListView"
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/txtMain"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:paddingTop="?attr/actionBarSize"
-    android:clipToPadding="false" />
+    android:gravity="center"
+    android:text="Welcome to Lab 8&#10;&#10;Use the Toolbar and Navigation Drawer."
+    android:textSize="22sp"
+    android:textStyle="bold" />

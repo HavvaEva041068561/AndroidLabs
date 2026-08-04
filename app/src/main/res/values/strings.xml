@@ -1,5 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="app_name">Star Wars Encyclopedia</string>
+    <string name="app_name">CST2335 Lab 8</string>
+
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+
+    <string name="item_1_message">You clicked on item 1</string>
+    <string name="item_2_message">You clicked on item 2</string>
+    <string name="item_3_message">You clicked on item 3</string>
 
 </resources>

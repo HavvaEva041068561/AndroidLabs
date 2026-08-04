@@ -14,8 +14,13 @@
         android:theme="@style/Theme.AndroidLabs">
 
         <activity
+            android:name=".DadJokeActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -24,10 +29,6 @@
             </intent-filter>
 
         </activity>
-
-        <activity
-            android:name=".EmptyActivity"
-            android:exported="false" />
 
     </application>
 
